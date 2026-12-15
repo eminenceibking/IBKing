@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09080d">
+<meta name="description" content="An educational, browser-based URL inspection tool that highlights common phishing warning signs.">
+<title>Phishing Link Analyzer | IBKing</title>
+<style>
+:root{color-scheme:dark;--bg:#09080d;--panel:#14111d;--panel2:#1b1628;--purple:#a78bfa;--text:#f7f5fb;--muted:#aaa3b8;--line:#ffffff20;--green:#77d6a1;--amber:#f0c477;--red:#ff858f}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#38245b55,transparent 42%),var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,sans-serif;padding:28px 18px}.wrap{width:min(820px,100%);margin:auto}a{color:var(--purple);text-decoration:none}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:38px}.brand{font-weight:800;letter-spacing:1px;color:#fff}.eyebrow{font:11px monospace;letter-spacing:2px;color:var(--purple)}h1{font-size:clamp(34px,7vw,56px);line-height:1.08;letter-spacing:-1.8px;margin:12px 0}p{color:var(--muted)}.intro{max-width:650px}.panel{background:linear-gradient(145deg,#1a1525,#100e17);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,30px);margin-top:28px;box-shadow:0 20px 70px #0004}label{display:block;font-weight:700;margin-bottom:10px}.inputrow{display:flex;gap:10px}input{min-width:0;flex:1;padding:16px;border-radius:10px;border:1px solid #ffffff30;background:#09080d;color:white;font-size:15px;outline:none}input:focus{border-color:var(--purple)}button{border:0;border-radius:10px;padding:0 22px;background:var(--purple);color:#100b1a;font-weight:800;cursor:pointer}button:hover{filter:brightness(1.1)}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:3px}.hint{font-size:12px;margin:10px 0 0}.error{color:var(--red);min-height:24px;font-size:13px}.result{display:none}.result.show{display:block}.summary{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.risk{font-size:22px;font-weight:800}.score{font:12px monospace;color:var(--muted)}.meter{height:9px;background:#302b3b;border-radius:20px;overflow:hidden;margin:16px 0 20px}.fill{height:100%;width:0;background:var(--green);transition:width .25s}.result[data-level="caution"] .fill{background:var(--amber)}.result[data-level="high"] .fill{background:var(--red)}.result[data-level="low"] .fill{background:var(--green)}.checks{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{padding:14px;border:1px solid var(--line);border-radius:11px;background:#09080d55}.check strong{display:block;font-size:13px;margin-bottom:4px}.check p{font-size:12px;margin:0}.check.flag strong{color:var(--amber)}.check.clear strong{color:var(--green)}.actions{display:flex;justify-content:flex-end;margin-top:18px}.secondary{background:transparent;color:var(--purple);border:1px solid #a78bfa66;padding:10px 16px}.notice{border-left:2px solid var(--purple);padding:12px 15px;background:#a78bfa0c;font-size:12px;margin-top:22px;color:var(--muted)}.foot{margin:28px 0 12px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+@media(max-width:560px){.inputrow{flex-direction:column}.inputrow button{min-height:48px}.checks{grid-template-columns:1fr}.top{margin-bottom:28px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><a class="brand" href="../../">IBKING / TECHNOLOGY</a><a href="../../#projects">← All projects</a></header>
+<p class="eyebrow">INTERACTIVE SECURITY TOOL / 004</p>
+<h1>Phishing Link<br><span style="color:var(--purple)">Analyzer.</span></h1>
+<p class="intro">Inspect a URL for common warning signs before you decide whether to open it. The analysis runs in this browser and does not visit the submitted website.</p>
+<section class="panel">
+<label for="url">Paste a URL to inspect</label>
+<div class="inputrow"><input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/login"><button id="analyze" type="button">Analyse URL ↗</button></div>
+<p class="hint">Use a link you want to inspect. Do not enter passwords, verification codes or other private information.</p>
+<div class="error" id="error" role="alert"></div>
+</section>
+<section class="panel result" id="result" aria-live="polite" data-level="low">
+<div class="summary"><div><p class="eyebrow">PRELIMINARY ASSESSMENT</p><div class="risk" id="risk">No result</div></div><div class="score" id="score">0 / 100 risk points</div></div>
+<div class="meter"><div class="fill" id="fill"></div></div>
+<p id="summary"></p>
+<div class="checks" id="checks"></div>
+<div class="notice"><strong>Important:</strong> This is a heuristic educational tool, not a definitive phishing detector. A low-risk result does not mean a link is safe. It does not check domain ownership, website content, malware, reputation databases or live threat feeds. When in doubt, open the organisation's official website by typing its address yourself.</div>
+<div class="actions"><button class="secondary" id="reset" type="button">Inspect another URL</button></div>
+</section>
+<footer class="foot"><span>IBK / PROJECT 004</span><span>HTML · CSS · JAVASCRIPT</span></footer>
+</main>
+<script>
+const input=document.querySelector('#url');
+const errorBox=document.querySelector('#error');
+const result=document.querySelector('#result');
+const riskEl=document.querySelector('#risk');
+const scoreEl=document.querySelector('#score');
+const summaryEl=document.querySelector('#summary');
+const fill=document.querySelector('#fill');
+const checksEl=document.querySelector('#checks');
+const shorteners=['bit.ly','tinyurl.com','t.co','is.gd','cutt.ly','rebrand.ly','shorturl.at','rb.gy','ow.ly','buff.ly'];
+function inspect(raw){
+ let candidate=raw.trim();
+ if(!candidate) throw new Error('Enter a URL first.');
+ if(/[\s<>]/.test(candidate)) throw new Error('The URL contains spaces or invalid characters. Check the link and try again.');
+ if(!/^[a-zA-Z][a-zA-Z\d+.-]*:\/\//.test(candidate)) candidate='https://'+candidate;
+ let parsed;
+ try{parsed=new URL(candidate)}catch{throw new Error('That does not look like a valid URL. Check the address and try again.')}
+ if(!['http:','https:'].includes(parsed.protocol)) throw new Error('Only HTTP and HTTPS web links can be inspected.');
+ if(!parsed.hostname || !parsed.hostname.includes('.')) throw new Error('Enter a complete web domain, such as example.com.');
+ const host=parsed.hostname.toLowerCase();
+ const labels=host.split('.');
+ const tests=[];
+ let points=0;
+ const add=(title,detail,flag,weight)=>{tests.push({title,detail,flag});if(flag)points+=weight};
+ add('HTTPS connection',parsed.protocol==='http:'?'The link uses HTTP, so the connection is not encrypted.':'The link uses HTTPS. This encrypts the connection but does not prove the site is trustworthy.',parsed.protocol==='http:',18);
+ add('Embedded credentials',Boolean(parsed.username||parsed.password),'The URL contains a username or password before the hostname. This can be used to disguise the destination.',24);
+ add('IP-address destination',/^(\d{1,3}\.){3}\d{1,3}$/.test(host)||host.startsWith('['),'The destination is an IP address rather than a typical domain name. Some legitimate services use this, but it deserves extra care.',18);
+ add('Internationalised domain',host.split('.').some(part=>part.startsWith('xn--')),'The domain contains an encoded internationalised label. Similar-looking characters can sometimes be used to imitate another domain.',20);
+ add('URL shortener',shorteners.includes(host),'This is a known URL-shortening domain. The final destination is hidden until the link is expanded.',14);
+ add('Unusual port',Boolean(parsed.port)&&!['80','443'].includes(parsed.port),'The URL specifies a non-standard web port. This is not automatically malicious, but is less common.',10);
+ add('Many subdomains',labels.length>=5,'The hostname contains several domain labels. Check carefully which part is the actual registered domain.',10);
+ add('Deceptive-looking hostname',host.includes('--')||labels.some(label=>label.length>30),'The hostname contains an unusual pattern, such as repeated hyphens or an unusually long label.',8);
+ add('Sensitive-action wording',/(login|signin|verify|secure|account|password|wallet|billing|payment)/i.test(host),'The hostname includes wording often used around account access or payments. This is only a weak signal and can appear on legitimate sites.',8);
+ add('Long or complex URL',candidate.length>180||parsed.pathname.length>90,'The URL is unusually long or has a long path. Long links can be legitimate, but inspect the destination carefully.',6);
+ add('Encoded characters',/%[0-9a-f]{2}/i.test(parsed.pathname+parsed.search),'The path or query contains percent-encoded characters. Encoding is normal on the web, but can make a link harder to read.',5);
+ add('Unfamiliar hostname format',!/[a-z0-9-]+\.[a-z]{2,}$/i.test(host),'The hostname does not match a common domain-name pattern. This check may not understand every valid domain.',8);
+ points=Math.min(points,100);
+ const level=points>=40?'high':points>=18?'caution':'low';
+ return {points,level,tests,host};
+}
+function render(data){
+ result.classList.add('show');result.dataset.level=data.level;
+ const labels={low:'Few warning signs found',caution:'Use extra caution',high:'Several warning signs found'};
+ riskEl.textContent=labels[data.level];
+ scoreEl.textContent=data.points+' / 100 risk points';
+ fill.style.width=data.points+'%';
+ summaryEl.textContent='Inspected hostname: '+data.host+'. '+(data.level==='high'?'Avoid opening this link unless you can independently verify the destination.':data.level==='caution'?'Verify the exact domain through an independent, trusted source before proceeding.':'No major warning signs were detected by these basic checks. This is not a safety guarantee.');
+ checksEl.replaceChildren();
+ data.tests.forEach(test=>{
+  const card=document.createElement('article');card.className='check '+(test.flag?'flag':'clear');
+  const title=document.createElement('strong');title.textContent=(test.flag?'⚠ ':'✓ ')+test.title;
+  const detail=document.createElement('p');detail.textContent=test.detail;
+  card.append(title,detail);checksEl.append(card);
+ });
+ result.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelector('#analyze').addEventListener('click',()=>{
+ errorBox.textContent='';result.classList.remove('show');
+ try{render(inspect(input.value))}catch(error){errorBox.textContent=error.message}
+});
+input.addEventListener('keydown',event=>{if(event.key==='Enter')document.querySelector('#analyze').click()});
+document.querySelector('#reset').addEventListener('click',()=>{input.value='';errorBox.textContent='';result.classList.remove('show');input.focus()});
+</script>
+</body>
+</html>
