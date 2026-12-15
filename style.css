@@ -856,6 +856,34 @@ button {
 }
 
 
+
+.project-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 22px;
+    margin-top: 20px;
+}
+
+.project-actions .project-link {
+    margin-top: 0;
+}
+
+.project-source {
+    display: inline-flex;
+    align-items: center;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.2px;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.project-source:hover {
+    color: var(--white);
+    transform: translateX(3px);
+}
+
 /* =========================================
    CYBERSECURITY
 ========================================= */
